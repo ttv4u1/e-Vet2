@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>e-Vet Omni-V26 | Sovereign Grandmaster Final</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Plus+Jakarta+Sans:wght@300;400;600;800&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        :root {
+            --primary: #007aff; --bg: #010409; --glass: rgba(255, 255, 255, 0.07);
+            --glass-border: rgba(255, 255, 255, 0.18); --neon: #00f2ff;
+            --danger: #ff3b30; --success: #34c759; --warning: #ffcc00; --btn-h: clamp(35px, 5vh, 45px);
+        }
+
+        /* Responsive Optimization */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background: var(--bg); color: #fff; height: 100vh; width: 100vw; overflow: hidden; position: relative; font-size: clamp(10px, 1.1vw, 13px); }
+        #matrix-canvas { position: fixed; inset: 0; z-index: -1; opacity: 0.12; filter: blur(1.5px); }
+
+        /* --- INTRO SYSTEMS --- */
+        #intro-terminal { position: fixed; inset: 0; background: #000; z-index: 10000; display: flex; flex-direction: column; justify-content: center; align-items: center; font-family: 'JetBrains Mono', monospace; color: var(--neon); padding: 20px; }
+        #japan-hacking { position: fixed; inset: 0; background: #000; z-index: 9500; display: none; flex-direction: column; justify-content: center; align-items: center; overflow: hidden; }
+        .jp-char { position: absolute; color: var(--neon); font-size: 24px; writing-mode: vertical-rl; opacity: 0.3; animation: fall linear infinite; }
+        @keyframes fall { to { transform: translateY(100vh); } }
+        .loader-glass { z-index: 9600; width: 85%; max-width: 450px; text-align: center; }
+        .p-bar { width: 100%; height: 10px; background: rgba(255,255,255,0.1); border-radius: 5px; margin-top: 15px; border: 1px solid var(--neon); overflow: hidden; }
+        .p-fill { height: 100%; width: 0%; background: var(--neon); box-shadow: 0 0 15px var(--neon); transition: width 0.1s linear; }
+
+        /* --- UI GLASS DESIGN --- */
+        .glass { background: var(--glass); backdrop-filter: blur(35px) saturate(210%); border: 1px solid var(--glass-border); border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .btn-glass { height: var(--btn-h); padding: 0 18px; border-radius: 10px; border: 1px solid var(--glass-border); background: var(--glass); color: #fff; cursor: pointer; font-weight: 700; font-size: clamp(8px, 1vw, 10px); display: flex; align-items: center; justify-content: center; transition: 0.2s; text-transform: uppercase; gap: 5px; }
+        .btn-glass:active { transform: scale(0.96); background: var(--primary); }
+        .btn-primary { background: var(--primary); border: none; }
+        .btn-danger { background: var(--danger); border: none; }
+
+        #agency-header { display: none; height: 50px; justify-content: center; align-items: center; gap: 15px; background: rgba(0,0,0,0.5); border-bottom: 1px solid var(--glass-border); z-index: 900; }
+        .agency-labels { font-weight: 800; font-size: clamp(7px, 1.2vw, 12px); letter-spacing: 1.5px; text-transform: uppercase; text-shadow: 0 0 10px #fff; }
+
+        /* Dashboard Container */
+        #dashboard { display: none; height: calc(100vh - 50px); flex-direction: column; padding: 8px; gap: 10px; overflow: hidden; position: relative; }
+        .navbar { display: flex; justify-content: space-between; align-items: center; padding: 5px 15px; gap: 10px; }
+        .main-content { flex: 1; overflow-y: auto; padding: 5px; display: flex; flex-direction: column; gap: 10px; }
+
+        /* Form Grid */
+        .reg-grid { max-width: 900px; margin: 0 auto; width: 100%; padding: 15px; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(6px, 1.5vh, 12px); }
+        @media (max-width: 750px) { .reg-grid { grid-template-columns: 1fr; } }
+        h4 { font-family: 'Orbitron'; font-size: clamp(10px, 1.5vw, 13px); letter-spacing: 1px; color: var(--neon); border-left: 3px solid var(--primary); padding-left: 10px; margin-bottom: 5px; grid-column: 1 / -1; }
+        label { font-size: clamp(8px, 1vw, 10px); font-weight: 600; opacity: 0.8; margin-bottom: -5px; }
+        input, select, textarea { width: 100%; padding: clamp(6px, 1.2vh, 10px); border-radius: 8px; background: rgba(0,0,0,0.5); border: 1px solid var(--glass-border); color: #fff; outline: none; font-size: clamp(10px, 1.2vw, 12px); }
+
+        .triple-select { display: flex; gap: 5px; } .triple-select select { flex: 1; }
+
+        /* Animal Sprint muat naik */
+        .upload-area { position: relative; width: 100%; height: 55px; border-radius: 12px; overflow: hidden; background: rgba(0,0,0,0.4); border: 1px solid var(--glass-border); display: flex; align-items: center; justify-content: center; cursor: pointer; grid-column: 1 / -1; }
+        #sprint-track { position: absolute; left: 0; top: 0; height: 100%; width: 0%; background: rgba(0,122,255,0.25); }
+        .animal-race { position: absolute; left: -50px; font-size: 20px; color: var(--neon); transition: left 0.1s linear; display: none; }
+        #cat-race { top: 10%; } #dog-race { top: 50%; }
+
+        /* Management Cards */
+        .case-card { background: rgba(255,255,255,0.03); padding: 10px 15px; border-radius: 12px; border: 1px solid var(--glass-border); display: flex; align-items: center; gap: 15px; cursor: pointer; transition: 0.3s; margin-bottom: 6px; }
+        .unread { border-left: 4px solid var(--neon); animation: glow-pulse 2s infinite; }
+        @keyframes glow-pulse { 50% { box-shadow: inset 5px 0 10px rgba(0,242,255,0.1); } }
+
+        /* Dialogs */
+        #exit-modal, #view-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(15px); z-index: 6000; display: none; justify-content: center; align-items: center; }
+        .modal-glass { width: 100%; max-width: 600px; padding: 25px; border: 1px solid var(--glass-border); border-radius: 20px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; max-height: 90vh; }
+        .media-viewer { width: 100%; min-height: 150px; max-height: 350px; background: #000; border-radius: 12px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--glass-border); overflow: hidden; }
+        .media-viewer img, .media-viewer video { width: 100%; height: auto; }
+
+        #official-footer { display: none; background: rgba(0,0,0,0.6); padding: 8px; text-align: center; font-size: clamp(7px, 0.8vw, 9px); border-top: 1px solid var(--glass-border); }
+        .error-shake { animation: shake 0.4s ease-in-out; border-color: var(--danger) !important; }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+        @keyframes flash-neon { 50% { box-shadow: 0 0 20px var(--neon); color: var(--neon); } }
+        .flash-btn { animation: flash-neon 1s infinite !important; }
+    </style>
+</head>
+<body>
+
+    <canvas id="matrix-canvas"></canvas>
+
+    <!-- Intro 1: Fast Terminal -->
+    <div id="intro-terminal">
+        <div id="term-logs" style="width: 100%; max-width: 500px; height: 130px; overflow: hidden; font-size: 12px; color: var(--neon);"></div>
+        <div id="auth-status" style="font-family:'Orbitron'; font-size:1rem; margin-top:15px; letter-spacing: 5px;">BOOTING SYSTEM...</div>
+    </div>
+
+    <!-- Intro 2: Japan Fullscreen -->
+    <div id="japan-hacking">
+        <div class="loader-glass glass">
+            <h2 style="font-family:'Orbitron'; color:var(--neon); letter-spacing: 8px;" data-i18n="decrypting">DECRYPTING</h2>
+            <div class="p-bar"><div class="p-fill" id="jp-fill"></div></div>
+            <p id="jp-status" style="font-family:'JetBrains Mono'; font-size: 10px; margin-top: 10px; opacity: 0.7;" data-i18n="sec_bypass">BYPASSING FEDERAL FIREWALL...</p>
+        </div>
+    </div>
+
+    <!-- Exit Confirmation Dialog -->
+    <div id="exit-modal">
+        <div class="glass" style="width:320px; padding:30px; text-align:center; border: 1px solid var(--glass-border); border-radius: 20px;">
+            <i class="fas fa-power-off" style="font-size: 2rem; color: var(--danger); margin-bottom: 15px;"></i>
+            <h3 id="exit-msg" style="margin-bottom: 20px; font-size: 14px;">Are you sure?</h3>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn-glass btn-primary" style="flex:1" onclick="confirmFinalExit(true)">YES</button>
+                <button class="btn-glass" style="flex:1" onclick="confirmFinalExit(false)">NO</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header Agensi -->
+    <header id="agency-header" class="glass">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/2/26/Coat_of_arms_of_Malaysia.svg" alt="Jata" style="height:25px;">
+        <div class="agency-labels">KPKM | DVS | MAQIS | FAMA | MARDI | DOA | DOF | LKIM</div>
+    </header>
+
+    <!-- Login -->
+    <section id="login-page" style="height: 100vh; display: none; justify-content: center; align-items: center; padding: 20px;">
+        <div class="glass" id="login-box" style="width: 100%; max-width: 380px; padding: 35px; text-align: center;">
+            <i class="fas fa-shield-dog" style="font-size: 3.5rem; color: var(--primary); margin-bottom: 15px;"></i>
+            <h2 data-i18n="l_title">DVS OMNI V26</h2>
+            <input type="text" id="username" placeholder="admin">
+            <input type="password" id="password" placeholder="admin">
+            <button class="btn-glass btn-primary" id="login-btn-main" style="width: 100%; height: 50px; margin-top: 15px;" onclick="validateLogin()" data-i18n="l_btn">LOG MASUK</button>
+            <button class="btn-glass" style="margin: 15px auto 0; width: 110px;" onclick="toggleLang()">ENG | MY</button>
+        </div>
+    </section>
+
+    <!-- Dashboard -->
+    <main id="dashboard">
+        <nav class="glass navbar">
+            <div style="display:flex; align-items:center; gap:8px;">
+                <button class="btn-glass" onclick="showExitPrompt()"><i class="fas fa-home"></i></button>
+                <button class="btn-glass" onclick="goBack()"><i class="fas fa-arrow-left"></i></button>
+                <div style="text-align:left;">
+                    <div id="live-clock" style="font-family:'Orbitron'; color:var(--neon); font-size: 11px; font-weight: 900;">00:00:00 AM</div>
+                    <div id="live-date" style="font-size: 7px; opacity: 0.6;">24 JUN 2024</div>
+                </div>
+            </div>
+            
+            <div style="display:flex; gap:6px; flex:1; max-width: 400px; align-items:center;">
+                <input type="text" id="g-search" placeholder="..." onkeydown="if(event.key==='Enter') doSearch()" data-i18n-ph="search_ph" style="margin:0; flex:1; height:var(--btn-h);">
+                <button class="btn-glass btn-primary" onclick="doSearch()" data-i18n="s_btn">CARI</button>
+                <button class="btn-glass" onclick="toggleLang()">ENG | MY</button>
+            </div>
+            <button class="btn-glass btn-danger" onclick="showExitPrompt()" data-i18n="logout_btn">OUT</button>
+        </nav>
+
+        <div style="display:flex; gap:8px; padding:0 5px; overflow-x: auto; margin-bottom:5px;">
+            <button class="btn-glass active" id="tab-reg-btn" onclick="switchTab('reg')" data-i18n="t_reg">Daftar</button>
+            <button class="btn-glass" id="tab-new-btn" onclick="switchTab('new')" data-i18n="t_new">Kes Baharu</button>
+            <button class="btn-glass" id="tab-db-btn" onclick="switchTab('archive')" data-i18n="t_db">Arkib</button>
+            <button class="btn-glass" id="tab-trash-btn" onclick="switchTab('trash')" style="color:var(--danger); border-color:var(--danger); width:40px;"><i class="fas fa-trash-alt"></i></button>
+            <button class="btn-glass" id="tab-stat-btn" onclick="switchTab('stat')" data-i18n="t_stat">Analistik</button>
+        </div>
+
+        <div class="main-content">
+            <!-- PENDAFTARAN (ONE-PAGE) -->
+            <div id="sec-reg" class="glass reg-grid">
+                <h4 data-i18n="f_title">Pendaftaran Kes</h4>
+                <div>
+                    <label data-i18n="lbl_no">No Kes:</label>
+                    <div class="triple-select">
+                        <select id="c-pref"><option>DVS</option><option>VET</option></select>
+                        <select id="c-yr"></select>
+                        <select id="c-ser"></select>
+                    </div>
+                </div>
+                <div><label data-i18n="lbl_proc">Prosedur:</label><select id="case-proc"><option value="Operasi">Operasi</option><option value="Siasatan">Siasatan</option><option value="Pendakwaan">Pendakwaan</option></select></div>
+                <div><label data-i18n="lbl_s">Negeri:</label><select id="state-select" onchange="updateBranches()"></select></div>
+                <div><label data-i18n="lbl_b">Cawangan:</label><select id="branch-select"></select></div>
+                <div style="grid-column: 1 / -1;"><label data-i18n="notes">Catatan:</label><input type="text" id="notes" placeholder="..." data-i18n-ph="notes_ph"></div>
+                <div class="upload-area glass" onclick="document.getElementById('media-in').click()">
+                    <div id="sprint-track"></div>
+                    <i id="cat-race" class="fas fa-cat animal-race"></i>
+                    <i id="dog-race" class="fas fa-dog animal-race"></i>
+                    <span id="up-label-txt" style="position:relative; z-index:10; font-weight:800; font-size:10px;" data-i18n="up_btn">MUAT NAIK</span>
+                </div>
+                <input type="file" id="media-in" hidden multiple onchange="startAnimalSprint(this)" accept="image/*,video/*,audio/*,.pdf">
+                <button class="btn-glass btn-primary" style="grid-column: 1 / -1; height: 50px;" onclick="saveRecord()" data-i18n="save_btn">SIMPAN REKOD</button>
+            </div>
+
+            <!-- KES BAHARU -->
+            <div id="sec-new" style="display:none;">
+                <div style="display:flex; gap:10px; margin-bottom:10px; background:rgba(255,255,255,0.05); padding:10px; border-radius:12px;">
+                    <button class="btn-glass" onclick="selectAll('new')">SELECT ALL</button>
+                    <button class="btn-glass btn-danger" id="del-new-btn" onclick="deleteSelected()" style="display:none;">DELETE</button>
+                    <button class="btn-glass btn-success" onclick="markReadSelected(true)">READ</button>
+                </div>
+                <div id="new-cases-list"></div>
+            </div>
+
+            <!-- TRASH HUB -->
+            <div id="sec-trash" style="display:none;">
+                <div style="display:flex; gap:10px; margin-bottom:10px; background:rgba(255,255,255,0.05); padding:10px; border-radius:12px;">
+                    <button class="btn-glass" onclick="selectAll('trash')">SELECT ALL</button>
+                    <button class="btn-glass btn-success" onclick="restoreSelected()">RESTORE</button>
+                    <button class="btn-glass btn-danger" id="wipe-btn" onclick="permanentDeleteSelected()" style="display:none;">WIPE FOREVER</button>
+                </div>
+                <div id="trash-list"></div>
+            </div>
+
+            <!-- STATS (ANIMATED) -->
+            <div id="sec-stat" style="display:none; height:100%;">
+                <h4 data-i18n="t_stat">Analistik Dinamik</h4>
+                <div style="height:300px; background:rgba(0,0,0,0.4); border-radius:15px; padding:15px; margin-top:10px;">
+                    <canvas id="liveChart"></canvas>
+                </div>
+            </div>
+
+            <!-- ARKIB -->
+            <div id="sec-archive" style="display:none;">
+                <h4 data-i18n="a_title">Arkib Nasional</h4>
+                <div id="db-grid" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap:10px; margin-top:10px;"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal View -->
+    <div id="view-modal" onclick="closeViewer()">
+        <div class="glass modal-glass" onclick="event.stopPropagation()">
+            <h3 id="modal-title" style="color:var(--neon); border-bottom:1px solid var(--glass-border); padding-bottom:5px;">DETAIL</h3>
+            <div id="media-hub" class="media-viewer"></div>
+            <div id="modal-body" style="font-size:12px; line-height:1.6; opacity:0.9;"></div>
+            <button class="btn-glass btn-primary" onclick="closeViewer()" data-i18n="back_btn">BACK</button>
+        </div>
+    </div>
+
+    <!-- Official Footer -->
+    <footer id="official-footer" class="footer-federal">
+        <b data-i18n="foot_name">JABATAN PERKHIDMATAN VETERINAR</b> | <span data-i18n="foot_copy">Hakcipta Terpelihara © 2024 Portal JPV Malaysia</span><br>
+        <span style="font-size: 8px;">KPKM, Blok Podium, Presint 4, 62624 Putrajaya</span>
+    </footer>
+
+    <audio id="snd-click" src="https://www.soundjay.com/buttons/button-16.mp3"></audio>
+    <audio id="snd-ok" src="https://www.soundjay.com/buttons/button-09.mp3"></audio>
+
+    <script>
+        // --- 1. DATA & BILINGUAL ENGINE ---
+        const i18n = {
+            ms: { booting: "MULA...", decrypting: "MENDEKRIPSI DATA...", sec_bypass: "MEMINTAS FIREWALL...", l_btn: "LOG MASUK", l_title: "DVS OMNI V26", t_reg: "Daftar", t_new: "Kes Baharu", t_db: "Arkib", t_stat: "Analistik", f_title: "Daftar Kes", lbl_no: "No Kes:", lbl_proc: "Prosedur:", lbl_s: "Negeri:", lbl_b: "Cawangan:", save_btn: "SIMPAN REKOD", up_btn: "MUAT NAIK", s_btn: "CARI", back_btn: "KEMBALI", logout_btn: "OUT", exit_msg: "Pasti mahu keluar?", foot_name: "JABATAN PERKHIDMATAN VETERINAR", search_ph: "ID Kes..." },
+            en: { booting: "BOOTING...", decrypting: "DECRYPTING DATA...", sec_bypass: "FIREWALL BYPASS...", l_btn: "SIGN IN", l_title: "DVS OMNI V26", t_ops: "Registration", t_new: "New Cases", t_db: "Archive", t_stat: "Stats", f_title: "Case Entry", lbl_no: "Case No:", lbl_proc: "Procedure:", lbl_s: "State:", lbl_b: "Branch:", save_btn: "SAVE RECORD", up_btn: "UPLOAD MEDIA", s_btn: "SEARCH", back_btn: "BACK", logout_btn: "OUT", exit_msg: "Confirm to exit?", foot_name: "DEPT OF VETERINARY SERVICES", search_ph: "Search ID..." }
+        };
+
+        const dbase = {
+            "Johor": ["Cawangan Segamat", "JB Utama"], "Kedah": ["Alor Setar"], "Kelantan": ["Cawangan Gua Musang"], "Selangor": ["Cawangan Sabak Bernam"], "Perak": ["Cawangan Muallim"], "Negeri": ["Seremban"], "Melaka": ["Bandar"], "Pahang": ["Cawangan Raub"], "Perlis": ["Kangar"], "Pulau Pinang": ["Georgetown"], "Terengganu": ["Hub"], "Sabah": ["KK Hub"], "Labuan": ["WP Labuan"], "Wilayah Persekutuan Putrajaya": ["HQ Putrajaya"], "Wilayah Persekutuan Kuala Lumpur": ["Station"], "Wilayah Persekutuan Labuan": ["Terminal"]
+        };
+
+        let currLang = 'ms'; let savedCases = []; let trashCases = []; let fileBuffer = []; let liveChart;
+
+        function init() {
+            const s = document.getElementById('state-select'), y = document.getElementById('c-yr'), si = document.getElementById('c-ser');
+            for(let k in dbase) s.add(new Option(k, k));
+            for(let i=2080; i>=2000; i--) y.add(new Option(i, i));
+            for(let i=1; i<=1000; i++) { let n = i.toString().padStart(3,'0'); si.add(new Option(n, n)); }
+            updateBranches(); updateUI();
+        }
+
+        function updateBranches() {
+            const s = document.getElementById('state-select').value;
+            const b = document.getElementById('branch-select');
+            b.innerHTML = ""; b.add(new Option("Cawangan", ""));
+            if(s && dbase[s]) dbase[s].forEach(br => b.add(new Option(br, br)));
+        }
+
+        function toggleLang() { currLang = (currLang === 'ms') ? 'en' : 'ms'; playSfx('click'); updateUI(); }
+        function updateUI() {
+            const d = i18n[currLang];
+            document.querySelectorAll('[data-i18n]').forEach(el => el.innerText = d[el.getAttribute('data-i18n')] || el.innerText);
+            document.querySelectorAll('[data-i18n-ph]').forEach(el => el.placeholder = d[el.getAttribute('data-i18n-ph')] || el.placeholder);
+            document.getElementById('exit-msg').innerText = d.exit_msg;
+            generateArchive(); renderLists();
+        }
+
+        // --- 2. AUTH & NAVIGATION (FIXED) ---
+        function validateLogin() {
+            const u = document.getElementById('username').value, p = document.getElementById('password').value;
+            if(u === 'admin' && p === 'admin') {
+                playSfx('ok'); document.getElementById('login-page').style.display='none'; startJapanHacking();
+            } else {
+                playSfx('click'); document.getElementById('login-box').classList.add('error-shake');
+                setTimeout(() => document.getElementById('login-box').classList.remove('error-shake'), 500);
+            }
+        }
+
+        function showExitPrompt() { playSfx('click'); document.getElementById('exit-modal').style.display = 'flex'; }
+        function confirmFinalExit(yes) {
+            document.getElementById('exit-modal').style.display = 'none';
+            if(yes) {
+                playSfx('ok'); 
+                document.getElementById('dashboard').style.display = 'none';
+                document.getElementById('agency-header').style.display = 'none';
+                document.getElementById('official-footer').style.display = 'none';
+                document.getElementById('login-page').style.display = 'flex';
+                document.getElementById('username').value = ""; document.getElementById('password').value = "";
+                switchTab('reg');
+            } else playSfx('click');
+        }
+
+        function goBack() { 
+            playSfx('click');
+            if(document.getElementById('view-modal').style.display === 'flex') { closeViewer(); }
+            else { switchTab('reg'); }
+        }
+
+        function startJapanHacking() {
+            const jp = document.getElementById('japan-hacking'); jp.style.display='flex';
+            let p = 0; const bar = document.getElementById('jp-fill');
+            const timer = setInterval(() => {
+                p += 5; bar.style.width = p + '%';
+                if(p >= 100) { clearInterval(timer); setTimeout(() => { jp.style.display='none'; document.getElementById('agency-header').style.display='flex'; document.getElementById('dashboard').style.display='flex'; document.getElementById('official-footer').style.display='block'; initChart(); }, 400); }
+            }, 30);
+        }
+
+        // --- 3. DATA & MEDIA ---
+        function saveRecord() {
+            const id = `${document.getElementById('c-pref').value}/${document.getElementById('c-yr').value}/${document.getElementById('c-ser').value}`;
+            const s = document.getElementById('state-select').value, b = document.getElementById('branch-select').value;
+            if(!s || !b) return alert("Pilih Lokasi!");
+            savedCases.push({ uid: Date.now(), id, s, b, notes: document.getElementById('notes').value, files: [...fileBuffer], isRead: false });
+            fileBuffer = []; playSfx('ok'); document.getElementById('tab-new-btn').classList.add('flash-btn');
+            renderLists(); alert("Record Saved!");
+        }
+
+        function renderLists() {
+            const newList = document.getElementById('new-cases-list'); newList.innerHTML = "";
+            savedCases.forEach(c => {
+                const div = document.createElement('div'); div.className = `case-card glass ${c.isRead ? '' : 'unread'}`;
+                div.innerHTML = `<input type="checkbox" class="new-cb" data-uid="${c.uid}" onchange="toggleBtns('new')"><div style="flex:1" onclick="openCaseHub(${c.uid}, 'new')"><b>${c.id}</b><br><small>${c.s}</small></div>`;
+                newList.prepend(div);
+            });
+            const tList = document.getElementById('trash-list'); tList.innerHTML = "";
+            trashCases.forEach(c => {
+                const div = document.createElement('div'); div.className = `case-card glass`; div.style.opacity = '0.5';
+                div.innerHTML = `<input type="checkbox" class="trash-cb" data-uid="${c.uid}" onchange="toggleBtns('trash')"><div style="flex:1" onclick="openCaseHub(${c.uid}, 'trash')"><b>${c.id}</b></div>`;
+                tList.prepend(div);
+            });
+            toggleBtns('new'); toggleBtns('trash');
+        }
+
+        function toggleBtns(type) {
+            const count = document.querySelectorAll(`.${type}-cb:checked`).length;
+            if(type === 'new') document.getElementById('del-new-btn').style.display = count > 0 ? 'flex' : 'none';
+            if(type === 'trash') document.getElementById('wipe-btn').style.display = count > 0 ? 'flex' : 'none';
+        }
+
+        function selectAll(type) { document.querySelectorAll(`.${type}-cb`).forEach(i => i.checked = !i.checked); toggleBtns(type); }
+        function deleteSelected() {
+            const checked = Array.from(document.querySelectorAll('.new-cb:checked')).map(i => parseInt(i.dataset.uid));
+            checked.forEach(uid => { const idx = savedCases.findIndex(c => c.uid === uid); trashCases.push(savedCases[idx]); savedCases.splice(idx, 1); });
+            renderLists(); playSfx('click');
+        }
+        function restoreSelected() {
+            const checked = Array.from(document.querySelectorAll('.trash-cb:checked')).map(i => parseInt(i.dataset.uid));
+            checked.forEach(uid => { const idx = trashCases.findIndex(c => c.uid === uid); savedCases.push(trashCases[idx]); trashCases.splice(idx, 1); });
+            renderLists(); playSfx('ok');
+        }
+        function permanentDeleteSelected() {
+            const checked = Array.from(document.querySelectorAll('.trash-cb:checked')).map(i => parseInt(i.dataset.uid));
+            if(confirm("DELETE FOREVER?")) { trashCases = trashCases.filter(c => !checked.includes(c.uid)); renderLists(); playSfx('click'); }
+        }
+        function markReadSelected(val) {
+            const checked = Array.from(document.querySelectorAll('.new-cb:checked')).map(i => parseInt(i.dataset.uid));
+            savedCases.forEach(c => { if(checked.includes(c.uid)) c.isRead = val; }); renderLists();
+        }
+
+        function openCaseHub(uid, src) {
+            const list = src === 'new' ? savedCases : trashCases;
+            const c = list.find(i => i.uid === uid);
+            if(src === 'new') c.isRead = true; renderLists(); playSfx('click');
+            const media = document.getElementById('media-hub'); media.innerHTML = "";
+            if(c.files.length) {
+                const f = c.files[0];
+                if(f.type.includes('image')) media.innerHTML = `<img src="${f.url}">`;
+                else if(f.type.includes('video')) media.innerHTML = `<video controls src="${f.url}"></video>`;
+                else if(f.type.includes('audio')) media.innerHTML = `<audio controls src="${f.url}"></audio>`;
+                else media.innerHTML = `<i class="fas fa-file-pdf fa-4x"></i>`;
+            } else { media.innerHTML = `<i class="fas fa-archive fa-4x" style="opacity:0.2"></i>`; }
+            document.getElementById('modal-title').innerText = c.id;
+            document.getElementById('modal-body').innerHTML = `Lokasi: ${c.s}<br>Cawangan: ${c.b}<br>Nota: ${c.notes}<br>Attached: ${c.files.length} files.`;
+            document.getElementById('view-modal').style.display='flex';
+        }
+
+        // --- 4. ANALYTICS (DYNAMIC) ---
+        function initChart() {
+            const ctx = document.getElementById('liveChart').getContext('2d');
+            liveChart = new Chart(ctx, { type: 'line', data: { labels: ['T1', 'T2', 'T3', 'T4', 'T5', 'T6'], datasets: [
+                { label: 'Ops', data: [40, 60, 50, 80, 70, 90], borderColor: '#ffcc00', tension: 0.4 },
+                { label: 'Siasat', data: [30, 40, 45, 60, 55, 75], borderColor: '#007aff', tension: 0.4 },
+                { label: 'Dakwa', data: [10, 25, 20, 40, 35, 50], borderColor: '#ff3b30', tension: 0.4 }
+            ]}, options: { responsive: true, maintainAspectRatio: false, scales: { y: { ticks: { color: "#fff" } }, x: { ticks: { color: "#fff" } } } } });
+            setInterval(() => { if(document.getElementById('sec-stat').style.display === 'block') { liveChart.data.datasets.forEach(ds => ds.data = ds.data.map(v => v + (Math.random() * 8 - 4))); liveChart.update(); } }, 2000);
+        }
+
+        function startAnimalSprint(input) {
+            if(!input.files.length) return;
+            const cat = document.getElementById('cat-race'), dog = document.getElementById('dog-race'), track = document.getElementById('sprint-track');
+            cat.style.display = dog.style.display = 'block';
+            let p = 0; const t = setInterval(() => {
+                p += 5; track.style.width = p + '%';
+                cat.style.left = `calc(${p}% - 30px)`; dog.style.left = `calc(${p}% - 50px)`;
+                if(p >= 100) {
+                    clearInterval(t); playSfx('ok');
+                    Array.from(input.files).forEach(f => fileBuffer.push({ name: f.name, url: URL.createObjectURL(f), type: f.type }));
+                    setTimeout(() => { track.style.width='0%'; cat.style.display=dog.style.display='none'; }, 1000);
+                }
+            }, 30);
+        }
+
+        function switchTab(id) {
+            playSfx('click'); document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            if(id === 'new') document.getElementById('tab-new-btn').classList.remove('flash-btn');
+            document.querySelectorAll('.main-content > div').forEach(d => d.style.display='none');
+            document.getElementById('sec-' + id).style.display='block';
+            const btnId = id === 'reg' || id === 'ops' ? 'tab-reg-btn' : 'tab-' + id.substring(0,3) + '-btn';
+            if(document.getElementById(btnId)) document.getElementById(btnId).classList.add('active');
+        }
+
+        function generateArchive() {
+            const g = document.getElementById('db-grid'); g.innerHTML = "";
+            for(let y=2026; y>=2000; y--) {
+                const div = document.createElement('div'); div.className='data-card glass';
+                div.innerHTML = `<span><b>VET-${y}-REC</b></span><i class="fas fa-eye" style="font-size:10px"></i>`;
+                div.onclick = () => { document.getElementById('modal-title').innerText = `VET-${y}-REC`; document.getElementById('view-modal').style.display='flex'; };
+                g.appendChild(div);
+            }
+        }
+
+        function doSearch() {
+            playSfx('click');
+            const t = document.getElementById('g-search').value.toLowerCase();
+            const g = document.getElementById('db-grid'); g.innerHTML = "";
+            for(let y=2026; y>=2000; y--) {
+                if(`VET-${y}-REC`.toLowerCase().includes(t)) {
+                    const div = document.createElement('div'); div.className='data-card glass';
+                    div.innerHTML = `<span><b>VET-${y}-REC</b></span><i class="fas fa-eye" style="font-size:10px"></i>`;
+                    g.appendChild(div);
+                }
+            }
+        }
+
+        function playSfx(t) { const a = document.getElementById(t==='click'?'snd-click':'snd-ok'); a.currentTime=0; a.play(); if (navigator.vibrate) navigator.vibrate(30); }
+        setInterval(() => { document.getElementById('live-clock').innerText = new Date().toLocaleTimeString(); }, 1000);
+        
+        let tL = 0; const termLogs = ["> Accessing nodes...", "> Ready."];
+        function typeT() {
+            if(tL < termLogs.length) { document.getElementById('term-logs').innerHTML += termLogs[tL] + "<br>"; tL++; setTimeout(typeT, 250); }
+            else { setTimeout(() => { document.getElementById('auth-status').innerText="READY."; setTimeout(() => { document.getElementById('intro-terminal').style.display='none'; document.getElementById('login-page').style.display='flex'; }, 400); }, 300); }
+        }
+        window.onload = () => { typeT(); init(); initM(); };
+
+        function closeViewer() { playSfx('click'); document.getElementById('view-modal').style.display='none'; }
+
+        const canvas = document.getElementById('matrix-canvas');
+        const ctxM = canvas.getContext('2d');
+        let cols, drops;
+        function initM() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; cols = canvas.width / 20; drops = Array(Math.floor(cols)).fill(1); }
+        setInterval(() => {
+            ctxM.fillStyle = 'rgba(1, 4, 9, 0.1)'; ctxM.fillRect(0, 0, canvas.width, canvas.height);
+            ctxM.fillStyle = '#007aff'; ctxM.font = '15px monospace';
+            drops.forEach((y, i) => {
+                ctxM.fillText(String.fromCharCode(0x30A0 + Math.random() * 96), i * 20, y * 20);
+                if (y * 20 > canvas.height && Math.random() > 0.975) drops[i] = 0;
+                drops[i]++;
+            });
+        }, 50);
+    </script>
+</body>
+</html>
